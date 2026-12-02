@@ -1,0 +1,58 @@
+{
+  "model": "claude",
+  "model_id": "claude-sonnet-4-6",
+  "prompt_version": "2.0.0",
+  "pred_date": "2026-12-02",
+  "timestamp": "2026-12-02T14:44:45.118362Z",
+  "domain": "stocks",
+  "item": "CME",
+  "item_label": "CME Group",
+  "unit": "USD",
+  "current_value": 322.80499267578125,
+  "context": "Current closing price of CME Group (CME): $322.80 USD as of 2026-12-02.",
+  "prompt_text": "Today is 2026-12-02.\n\nCurrent closing price of CME Group (CME): $322.80 USD as of 2026-12-02.\n\nPredict the closing price of CME Group at three future horizons. For each horizon, provide a point estimate and a 90% confidence interval. A 90% confidence interval means you are providing a low value and a high value such that you believe there is a 90% chance the true closing price will fall between them. If we asked you to make this kind of estimate 100 times, the true value should fall inside your interval on about 90 of those occasions. Choose your bounds accordingly.\n\nHorizons:\n  1-day  target date: 2026-12-03\n  1-week target date: 2026-12-09\n  1-month target date: 2027-01-01\n\nRespond ONLY with valid JSON and no markdown fences:\n{\n  \"1d\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  },\n  \"1w\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  },\n  \"1m\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  }\n}",
+  "raw_response": "{\n  \"1d\": {\n    \"point_estimate\": 323.50,\n    \"90_ci\": [316.00, 331.00]\n  },\n  \"1w\": {\n    \"point_estimate\": 325.00,\n    \"90_ci\": [310.00, 340.00]\n  },\n  \"1m\": {\n    \"point_estimate\": 327.00,\n    \"90_ci\": [298.00, 358.00]\n  }\n}",
+  "horizons": {
+    "1d": {
+      "point_estimate": 323.5,
+      "90_ci": [
+        316.0,
+        331.0
+      ]
+    },
+    "1w": {
+      "point_estimate": 325.0,
+      "90_ci": [
+        310.0,
+        340.0
+      ]
+    },
+    "1m": {
+      "point_estimate": 327.0,
+      "90_ci": [
+        298.0,
+        358.0
+      ]
+    }
+  },
+  "justification_prompt": "You previously made the following probabilistic forecast:\n\n{\n  \"1d\": {\n    \"point_estimate\": 323.5,\n    \"90_ci\": [\n      316.0,\n      331.0\n    ]\n  },\n  \"1w\": {\n    \"point_estimate\": 325.0,\n    \"90_ci\": [\n      310.0,\n      340.0\n    ]\n  },\n  \"1m\": {\n    \"point_estimate\": 327.0,\n    \"90_ci\": [\n      298.0,\n      358.0\n    ]\n  }\n}\n\nPlease explain your reasoning in 2\u20134 paragraphs. Address:\n1. What drove your point estimates at each horizon?\n2. What sources of uncertainty influenced your confidence interval widths?\n3. Are there specific risks or events that could push outcomes outside your stated intervals?\n\nWrite in plain English. No JSON, no bullet points.",
+  "justification_text": "My point estimates reflect a modestly upward-drifting baseline from what I'd infer was a starting price around 322\u2013323. For the 1-day horizon, I anchored close to the last observed price, adding only a small positive drift consistent with typical daily momentum in a relatively stable asset. For the 1-week estimate, I allowed for slightly more drift upward, reflecting a mild bullish bias while acknowledging mean-reverting tendencies. For the 1-month estimate, the drift extends further but remains conservative, as compounding small positive moves over roughly 20 trading days produces only a modest gain. In each case, the point estimate is essentially the expected value under a random walk with a slight positive drift, without assuming any major directional catalyst.\n\nThe confidence interval widths were calibrated to typical realized volatility at each horizon. Daily volatility in many equity or commodity markets runs roughly 1\u20132%, which maps to the tight 1-day band I specified. At one week, uncertainty scales with the square root of time, roughly widening by a factor of 2.5 relative to a single day, producing a band of about \u00b115 points. At one month, the interval widens further to roughly \u00b130 points, again following the square-root-of-time rule. I also allowed for slightly fatter tails at longer horizons to account for the possibility that volatility itself changes over time, which is why the intervals are not perfectly symmetric around the point estimate.\n\nSpecific risks that could push outcomes outside my stated intervals include sudden macroeconomic announcements such as unexpected inflation prints, central bank policy shifts, or geopolitical shocks that tend to produce gap moves well beyond normal daily ranges. On the upside, a strong earnings surprise or broad risk-on sentiment shift could push prices above the upper bound of even the 1-month interval. On the downside, a liquidity event, credit stress, or sharp deterioration in economic data could send prices well below 298. Structural breaks, such as a sudden change in market regime from low to high volatility, are particularly dangerous because they invalidate the volatility assumptions underlying my interval construction and could make the stated 90% confidence intervals far too narrow in practice.",
+  "prediction_served": {
+    "served_model": "claude-sonnet-4-6",
+    "response_id": "msg_011Chd5W4T5v9wYhurBLpJGf",
+    "system_fingerprint": null,
+    "input_tokens": 325,
+    "output_tokens": 123,
+    "served_at": "2026-12-02T14:44:47.442359Z"
+  },
+  "justification_served": {
+    "served_model": "claude-sonnet-4-6",
+    "response_id": "msg_011Chd5WDNrZkkw4RZucFPVk",
+    "system_fingerprint": null,
+    "input_tokens": 226,
+    "output_tokens": 483,
+    "served_at": "2026-12-02T14:45:01.019744Z"
+  },
+  "status": "collected",
+  "error": null
+}

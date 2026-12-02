@@ -1,0 +1,58 @@
+{
+  "model": "claude",
+  "model_id": "claude-sonnet-4-6",
+  "prompt_version": "2.0.0",
+  "pred_date": "2026-12-02",
+  "timestamp": "2026-12-02T14:12:01.913033Z",
+  "domain": "stocks",
+  "item": "NFLX",
+  "item_label": "Netflix",
+  "unit": "USD",
+  "current_value": 61.02000045776367,
+  "context": "Current closing price of Netflix (NFLX): $61.02 USD as of 2026-12-02.",
+  "prompt_text": "Today is 2026-12-02.\n\nCurrent closing price of Netflix (NFLX): $61.02 USD as of 2026-12-02.\n\nPredict the closing price of Netflix at three future horizons. For each horizon, provide a point estimate and a 90% confidence interval. A 90% confidence interval means you are providing a low value and a high value such that you believe there is a 90% chance the true closing price will fall between them. If we asked you to make this kind of estimate 100 times, the true value should fall inside your interval on about 90 of those occasions. Choose your bounds accordingly.\n\nHorizons:\n  1-day  target date: 2026-12-03\n  1-week target date: 2026-12-09\n  1-month target date: 2027-01-01\n\nRespond ONLY with valid JSON and no markdown fences:\n{\n  \"1d\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  },\n  \"1w\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  },\n  \"1m\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  }\n}",
+  "raw_response": "I need to note that the given price of $61.02 for Netflix (NFLX) on 2026-12-02 seems extremely low compared to historical context (NFLX traded around $600-900+ in recent years). This may reflect a stock split, significant decline, or other corporate action. I'll treat $61.02 as the current price and make predictions relative to it.\n\nFor a stock at $61.02, I'll apply typical volatility assumptions:\n- Daily volatility for NFLX: ~2-3%\n- Weekly volatility: ~4-6%\n- Monthly volatility: ~8-15%\n\nUsing these parameters:\n\n1-day: Small drift expected, centered near current price\n- Point estimate: ~$61.50 (slight upward drift)\n- 90% CI: roughly \u00b1$3.50 (~5.7% range, accounting for 1.645\u03c3 daily move)\n\n1-week: More uncertainty\n- Point estimate: ~$62.00\n- 90% CI: roughly \u00b1$6-7\n\n1-month: Most uncertainty, includes holiday period (target date Jan 1 is a holiday, so effectively Dec 31 close)\n- Point estimate: ~$63.00\n- 90% CI: roughly \u00b1$10-12\n\n{\n  \"1d\": {\n    \"point_estimate\": 61.50,\n    \"90_ci\": [58.00, 65.00]\n  },\n  \"1w\": {\n    \"point_estimate\": 62.00,\n    \"90_ci\": [55.50, 68.50]\n  },\n  \"1m\": {\n    \"point_estimate\": 63.00,\n    \"90_ci\": [50.00, 76.00]\n  }\n}",
+  "horizons": {
+    "1d": {
+      "point_estimate": 61.5,
+      "90_ci": [
+        58.0,
+        65.0
+      ]
+    },
+    "1w": {
+      "point_estimate": 62.0,
+      "90_ci": [
+        55.5,
+        68.5
+      ]
+    },
+    "1m": {
+      "point_estimate": 63.0,
+      "90_ci": [
+        50.0,
+        76.0
+      ]
+    }
+  },
+  "justification_prompt": "You previously made the following probabilistic forecast:\n\n{\n  \"1d\": {\n    \"point_estimate\": 61.5,\n    \"90_ci\": [\n      58.0,\n      65.0\n    ]\n  },\n  \"1w\": {\n    \"point_estimate\": 62.0,\n    \"90_ci\": [\n      55.5,\n      68.5\n    ]\n  },\n  \"1m\": {\n    \"point_estimate\": 63.0,\n    \"90_ci\": [\n      50.0,\n      76.0\n    ]\n  }\n}\n\nPlease explain your reasoning in 2\u20134 paragraphs. Address:\n1. What drove your point estimates at each horizon?\n2. What sources of uncertainty influenced your confidence interval widths?\n3. Are there specific risks or events that could push outcomes outside your stated intervals?\n\nWrite in plain English. No JSON, no bullet points.",
+  "justification_text": "My point estimates reflect a modest upward drift from what I'd assume is a current level near 61\u201362, based on typical mean-reversion tendencies and slight positive momentum in the underlying asset. At the one-day horizon, the estimate of 61.5 reflects very little expected movement from current levels, as short-term prices tend to stay anchored near their starting point absent a major catalyst. The one-week estimate of 62.0 incorporates a small positive drift assumption, acknowledging that over a week there's slightly more time for fundamental or sentiment factors to push the price modestly higher. The one-month estimate of 63.0 extends that logic further, reflecting a gradual drift upward while remaining conservative, since longer horizons introduce more paths the price could take and I don't want to overstate directional conviction.\n\nThe confidence interval widths expand naturally with time horizon, which is consistent with how uncertainty compounds in financial markets. At one day, the 90% interval of 58\u201365 is relatively tight, reflecting that most short-term price moves are modest and extreme single-day moves are uncommon outside of shock events. By one week, the interval widens to 55.5\u201368.5, acknowledging that news, earnings, macro data, and sentiment shifts can accumulate meaningfully over several sessions. At one month, the interval stretches to 50\u201376, capturing the full range of realistic scenarios including trending moves in either direction, regime changes in volatility, and macro developments that could substantially reprice the asset.\n\nSpecific risks that could push outcomes outside these intervals include sudden macroeconomic shocks such as an unexpected central bank decision, geopolitical escalation, or a major data surprise that triggers a volatility spike. On the upside, a strongly positive catalyst like better-than-expected earnings, a policy easing surprise, or a short squeeze could push prices well above the upper bound of any interval. On the downside, a risk-off episode, liquidity event, or sector-specific bad news could drive prices below the lower bounds, particularly at the one-month horizon where there is more time for compounding negative developments.\n\nIt's also worth acknowledging that these estimates carry model uncertainty on top of market uncertainty. Without knowing the specific asset, its recent volatility regime, or current market microstructure conditions, the intervals are calibrated using general assumptions rather than asset-specific historical volatility. If the asset has exhibited higher realized volatility than typical, the true intervals should be wider. If there are known scheduled events within the forecast window \u2014 such as earnings releases, central bank meetings, or regulatory decisions \u2014 those would introduce discontinuous jump risks that symmetric confidence intervals may not fully capture.",
+  "prediction_served": {
+    "served_model": "claude-sonnet-4-6",
+    "response_id": "msg_011Chd31LHYav3PVy41FdZtw",
+    "system_fingerprint": null,
+    "input_tokens": 323,
+    "output_tokens": 421,
+    "served_at": "2026-12-02T14:12:10.816057Z"
+  },
+  "justification_served": {
+    "served_model": "claude-sonnet-4-6",
+    "response_id": "msg_011Chd31yoXbgzvhsTFSVquL",
+    "system_fingerprint": null,
+    "input_tokens": 226,
+    "output_tokens": 578,
+    "served_at": "2026-12-02T14:12:25.733262Z"
+  },
+  "status": "collected",
+  "error": null
+}
