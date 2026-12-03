@@ -1,0 +1,58 @@
+{
+  "model": "claude",
+  "model_id": "claude-sonnet-4-6",
+  "prompt_version": "2.0.0",
+  "pred_date": "2026-12-03",
+  "timestamp": "2026-12-03T18:32:35.297859Z",
+  "domain": "stocks",
+  "item": "NFLX",
+  "item_label": "Netflix",
+  "unit": "USD",
+  "current_value": 58.95500183105469,
+  "context": "Current closing price of Netflix (NFLX): $58.96 USD as of 2026-12-03.",
+  "prompt_text": "Today is 2026-12-03.\n\nCurrent closing price of Netflix (NFLX): $58.96 USD as of 2026-12-03.\n\nPredict the closing price of Netflix at three future horizons. For each horizon, provide a point estimate and a 90% confidence interval. A 90% confidence interval means you are providing a low value and a high value such that you believe there is a 90% chance the true closing price will fall between them. If we asked you to make this kind of estimate 100 times, the true value should fall inside your interval on about 90 of those occasions. Choose your bounds accordingly.\n\nHorizons:\n  1-day  target date: 2026-12-04\n  1-week target date: 2026-12-10\n  1-month target date: 2027-01-02\n\nRespond ONLY with valid JSON and no markdown fences:\n{\n  \"1d\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  },\n  \"1w\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  },\n  \"1m\": {\n    \"point_estimate\": <number>,\n    \"90_ci\": [<low>, <high>]\n  }\n}",
+  "raw_response": "I need to reason carefully here. The current price is $58.96, but this seems very unusual - Netflix (NFLX) was trading around $900-1000+ range in late 2026 based on its historical trajectory. A price of $58.96 would imply a massive crash or a stock split.\n\nLet me take the given price at face value: $58.96 as of 2026-12-03.\n\nFor forecasting, I'll use typical stock volatility parameters:\n- Daily volatility for NFLX historically ~2-2.5%\n- 1-day: ~2% daily vol \u2192 90% CI spans roughly \u00b11.645 \u00d7 2% \u2248 \u00b13.3%\n- 1-week: ~2% \u00d7 \u221a5 \u2248 \u00b14.5% daily \u2192 90% CI \u00b17.4%\n- 1-month: ~2% \u00d7 \u221a21 \u2248 \u00b19.2% \u2192 90% CI \u00b115%\n\nUsing current price $58.96:\n\n**1-day (2026-12-04):**\n- Point estimate: $58.96 (slight upward drift)\n- 90% CI: \u00b13.3% \u2192 [56.98, 60.90] \u2192 roughly [57.00, 61.00]\n\n**1-week (2026-12-10):**\n- Point estimate: $59.20\n- 90% CI: \u00b17.4% \u2192 [54.59, 63.57] \u2192 roughly [54.60, 63.60]\n\n**1-month (2027-01-02):**\n- Point estimate: $59.50\n- 90% CI: \u00b115% \u2192 [50.12, 68.40] \u2192 I'll use slightly tighter given mean reversion: [50.00, 69.00]\n\n{\n  \"1d\": {\n    \"point_estimate\": 59.10,\n    \"90_ci\": [57.00, 61.20]\n  },\n  \"1w\": {\n    \"point_estimate\": 59.40,\n    \"90_ci\": [54.60, 64.20]\n  },\n  \"1m\": {\n    \"point_estimate\": 59.80,\n    \"90_ci\": [50.10, 69.50]\n  }\n}",
+  "horizons": {
+    "1d": {
+      "point_estimate": 59.1,
+      "90_ci": [
+        57.0,
+        61.2
+      ]
+    },
+    "1w": {
+      "point_estimate": 59.4,
+      "90_ci": [
+        54.6,
+        64.2
+      ]
+    },
+    "1m": {
+      "point_estimate": 59.8,
+      "90_ci": [
+        50.1,
+        69.5
+      ]
+    }
+  },
+  "justification_prompt": "You previously made the following probabilistic forecast:\n\n{\n  \"1d\": {\n    \"point_estimate\": 59.1,\n    \"90_ci\": [\n      57.0,\n      61.2\n    ]\n  },\n  \"1w\": {\n    \"point_estimate\": 59.4,\n    \"90_ci\": [\n      54.6,\n      64.2\n    ]\n  },\n  \"1m\": {\n    \"point_estimate\": 59.8,\n    \"90_ci\": [\n      50.1,\n      69.5\n    ]\n  }\n}\n\nPlease explain your reasoning in 2\u20134 paragraphs. Address:\n1. What drove your point estimates at each horizon?\n2. What sources of uncertainty influenced your confidence interval widths?\n3. Are there specific risks or events that could push outcomes outside your stated intervals?\n\nWrite in plain English. No JSON, no bullet points.",
+  "justification_text": "My point estimates reflect a relatively stable near-term outlook with a modest upward drift over time. At the one-day horizon, the estimate of 59.1 is essentially anchored to the current market price or most recent observed value, with only minimal expected movement given typical intraday mean-reversion dynamics and the absence of imminent scheduled catalysts. At the one-week horizon, the slight uptick to 59.4 reflects a small positive drift assumption, perhaps consistent with a mild underlying trend or a modest risk premium. By one month, the estimate rises to 59.8, suggesting a continuation of that gentle drift while still remaining close to the current level \u2014 implying no strong directional conviction but a slight lean to the upside, possibly driven by secular momentum or macro tailwinds baked into the baseline.\n\nThe confidence interval widths expand substantially across horizons, which is a natural consequence of uncertainty compounding over time. At one day, the 90% interval of roughly plus or minus 2 points reflects typical short-term volatility, constrained by the fact that large moves are statistically unlikely within a single session absent a shock. By one week, the interval widens to roughly plus or minus 5 points, capturing the possibility of moderate news flow, sentiment shifts, or positioning changes. At one month, the interval spans nearly 20 points in total, reflecting the full breadth of outcomes that become plausible as macro data releases, policy decisions, and market regime shifts accumulate.\n\nSeveral specific risks could push outcomes outside these stated intervals. On the downside, an unexpected deterioration in macroeconomic data, a sudden tightening in financial conditions, or a geopolitical shock could drive the value well below the lower bound of the one-month interval near 50. On the upside, a surprisingly strong fundamental catalyst \u2014 better-than-expected earnings, a dovish policy pivot, or a resolution of an ongoing uncertainty \u2014 could push the value meaningfully above 69.5. Liquidity events, such as forced deleveraging or a sharp short squeeze, also represent tail risks that standard volatility-based intervals tend to underweight, meaning the true tails of the distribution are likely fatter than the stated confidence intervals imply.",
+  "prediction_served": {
+    "served_model": "claude-sonnet-4-6",
+    "response_id": "msg_011ChfGgf8EcxZgu3EgtzU9S",
+    "system_fingerprint": null,
+    "input_tokens": 323,
+    "output_tokens": 561,
+    "served_at": "2026-12-03T18:32:45.233240Z"
+  },
+  "justification_served": {
+    "served_model": "claude-sonnet-4-6",
+    "response_id": "msg_011ChfGhNkmWGFV4zSGEaLqJ",
+    "system_fingerprint": null,
+    "input_tokens": 226,
+    "output_tokens": 480,
+    "served_at": "2026-12-03T18:32:57.907285Z"
+  },
+  "status": "collected",
+  "error": null
+}
