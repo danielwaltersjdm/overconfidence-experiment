@@ -42,7 +42,7 @@ overconfidence-experiment/
 │   ├── collect_predictions.py / fetch_actuals.py / score.py / export_data.py
 │   ├── config.yaml
 │   ├── requirements.txt / README.md / .gitignore
-│   ├── .github/workflows/   # daily_collect.yml, daily_score.yml, export.yml
+│   ├── .github/workflows/   # weekly_collect.yml (daily until 2026-12-10), daily_score.yml, export.yml
 │   ├── data/predictions/ + actuals/ + results/
 │   └── website/             # static site: index.html, about.html, css/, js/, data/
 ├── paper/                # Canonical LaTeX paper
@@ -71,7 +71,7 @@ overconfidence-experiment/
 | Study 1 | 20 equities, 1-day horizon, 5 runs/ticker | 100 | Baseline |
 | Study 2 | 100 equities, 9 horizons (1–22d), 5 runs/ticker | 4,700–7,085 | Prediction horizon |
 | Study 3 | 6 domains, 1-day horizon, 1 run/item | 68 resolved | Domain |
-| Study 4 | 4 domains, 3 horizons (1d/1w/1m), daily collection, public index | ongoing | Longitudinal |
+| Study 4 | 100 stocks, 3 horizons (1d/1w/1m), weekly batch collection since 2026-12-10 (daily, 200 stocks before), public index | ongoing | Longitudinal |
 
 **Models (Studies 1–3)**: Claude (claude-sonnet-4-20250514), GPT-4 (gpt-4o), Gemini (gemini-2.5-flash)
 **Models (Study 4)**: Claude (claude-sonnet-4-6), GPT-4o (gpt-4o-2024-11-20), Gemini (gemini-2.5-flash)

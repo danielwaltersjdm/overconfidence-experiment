@@ -4,8 +4,11 @@
 study:
   name: "Study 4 — Longitudinal LLM Confidence Interval Tracking"
   start_date: "2026-04-07"
-  version: 2
-  version_note: "v2: 200 stocks, 90% CI only, 3 horizons. v1 (pilot) archived."
+  version: 3
+  version_note: >-
+    v3 (2026-12-10): weekly collection through provider batch APIs on a fixed panel
+    of 100 stocks; prompts unchanged. v2 (2026-04-07 to 2026-12-10): 200 stocks,
+    every weekday, synchronous calls. v1 (pilot) archived.
 
 # ── Model configuration ────────────────────────────────────────────────────────
 models:
@@ -41,9 +44,18 @@ ci_levels: [90]
 # Rolling window for the public index (days)
 rolling_window_days: 30
 
-# ── Weekend / holiday collection behaviour ────────────────────────────────────
-weekend_collection:
-  stocks: false  # skip Sat/Sun (no market data)
+# ── Collection schedule (v3, design change 2026-12-10) ────────────────────────
+# Weekly, through the Anthropic / OpenAI / Gemini batch APIs (about half price).
+# The collection date is this weekday in US Eastern time; the reference price is
+# that day's official close (or the latest earlier close if the market was shut).
+# item_limit keeps the first N tickers in the list below (largest by market cap);
+# with 100 this is the S&P 100 block minus its last entry (MO).
+collection:
+  cadence: weekly
+  weekday: wednesday
+  item_limit: 100
+  mode: batch
+  design_change_date: "2026-12-10"
 
 # ── Stocks: 200 tickers ───────────────────────────────────────────────────────
 # S&P 100 + next 100 largest by market cap. All via yfinance.

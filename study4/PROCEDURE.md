@@ -4,6 +4,12 @@
 
 Study 4 is a longitudinal, live-tracking study that collects confidence interval predictions from three frontier LLMs daily, scores them against real-world outcomes as they resolve, and publishes results as a public index. This document contains every detail needed to replicate the study from scratch.
 
+> **Current design (v3, from 2026-12-10).** Several sections below still describe the
+> v1 pilot (four domains, three CI levels) or the v2 daily design. The live design is:
+> 100 stocks (the first 100 tickers in `config.yaml`), one 90% CI plus a point estimate
+> at 1d/1w/1m, collected **once a week on Wednesday through the providers' batch APIs**.
+> Sections 6, 18, 19 and 21 describe v3. Section 6a lists what changed and why.
+
 ---
 
 ## 1. Research Question
@@ -118,9 +124,26 @@ Only the 90% level is displayed on the public website index. All three are store
 
 ## 6. Collection Schedule
 
-- **When**: every weekday (Monday-Friday) at 16:30 UTC, after US market close
-- **Weekend handling**: financial domains (stocks, crypto, forex) are skipped on weekends. Weather collection runs 7 days/week (configurable in `config.yaml`).
-- **Automation**: GitHub Actions workflow `daily_collect.yml` triggers collection automatically. Can also be triggered manually via GitHub Actions UI.
+- **When (v3, from 2026-12-10)**: once a week. The collection date is the configured weekday (`collection.weekday`, Wednesday), computed in US Eastern time. A collection opens after 16:30 ET on that day, or up to three days later if the scheduled run did not fire.
+- **Reference price**: the official daily close on the collection date from yfinance (`auto_adjust=True`, the same basis `fetch_actuals.py` uses), or the latest earlier close if the market was shut that day. The close date is stored in `reference_close_date` and quoted in the prompt's context line.
+- **Calls**: the prediction requests for all 100 stocks go to each provider as one batch (Anthropic Message Batches, OpenAI Batch on `/v1/chat/completions`, Gemini Batch with a JSONL input file). When a prediction batch has been read, the justification requests go as a second batch. Model, prompt, `max_tokens` and endpoint are the same as in v2.
+- **Automation**: GitHub Actions workflow `weekly_collect.yml` (Wednesday 22:30 UTC to open; Thursday and Friday 14:00 UTC to finish anything still open).
+- **v2 (2026-04-07 to 2026-12-10)**: every weekday at 16:30 UTC, 200 stocks, synchronous calls, reference price from yfinance `fast_info["lastPrice"]` at the moment of the call.
+
+### 6a. Design change 2026-12-10: weekly batch collection
+
+Daniel moved collection from daily to weekly to cut API cost (about $145 a month for v2, estimated about $7 to $8 a month for v3; estimates, see STATE.md). What changed and why:
+
+| Change | Reason |
+|--------|--------|
+| Every weekday -> Wednesday only | Cost. Midweek avoids most Monday and Friday market holidays. About 52 collection dates a year instead of about 250. |
+| Synchronous calls -> provider batch APIs | About half the price for the same model, prompt and parameters. Results come back asynchronously (minutes to hours). |
+| 200 stocks -> first 100 in `config.yaml` | Cost (Daniel's choice). The 100 dropped tickers keep their v2 history. |
+| Reference = `lastPrice` at call time -> official close on the collection date | Batches answer later, so the prompt needs a frozen snapshot. The v2 cron often fired before the close or the next day, so "closing price as of today" was sometimes an intraday or next-day quote. |
+| Run date from the runner's UTC clock -> US Eastern | GitHub starts scheduled runs 5 to 14 hours late; after midnight UTC the v2 collector labelled files with the next day, and on 2026-11-28 a Friday run was treated as Saturday and crashed. |
+| Justification call | Kept, still a separate request sent only after the prediction came back. |
+
+Prompt wording is unchanged (`PROMPT_VERSION` 2.0.0).
 
 ---
 
@@ -444,11 +467,9 @@ The pipeline is designed to never abort a full run due to a single failure.
 
 ## 18. Automation (GitHub Actions)
 
-Three workflows run in sequence each weekday:
-
 | Workflow | Cron (UTC) | Trigger | What it does |
 |----------|------------|---------|--------------|
-| `daily_collect.yml` | 16:30 Mon-Fri | Schedule + manual | Runs `collect_predictions.py`, commits prediction JSONs |
+| `weekly_collect.yml` | 22:30 Wed; 14:00 Thu and Fri | Schedule + manual (manual runs only finish open collections by default) | Runs `collect_predictions.py --wait-minutes 200`, commits prediction JSONs and batch manifests |
 | `daily_score.yml` | 18:00 Mon-Fri | Schedule + manual | Runs `fetch_actuals.py` then `score.py`, commits results |
 | `export.yml` | After Daily Score | `workflow_run` + manual | Runs `export_data.py`, commits website JSON |
 
@@ -465,7 +486,7 @@ API keys are stored as GitHub repository secrets and injected as environment var
 
 ## 19. Idempotency
 
-- **Collection**: if a prediction file already exists for a given model/domain/item/date, the item is skipped. Re-running `collect_predictions.py` for the same date will only fill in missing items.
+- **Collection (v3)**: each collection has a manifest, `data/batches/<date>.json`, listing every batch (id, phase, items, submission and end times). A collection is opened once; every later run only advances open manifests: it polls running batches, reads finished ones, resubmits errored items (at most 3 attempts per phase, 30 minutes apart after a failed submission) and submits justification batches. The workflow's concurrency group stops two runs from advancing at once. A manifest closes when every item is `collected` or `failed`, or 72 hours after it opened; the per-model 90% health gate is applied then. Item files move `pending_prediction` -> `pending_justification` -> `collected` (or `failed`); `fetch_actuals.py` reads only `collected` files.
 - **Actuals fetching**: rows already marked `status: "resolved"` in `actuals.csv` are skipped. Re-running `fetch_actuals.py` will only attempt unresolved rows.
 - **Scoring**: `score.py` regenerates `scored.csv` from the full `actuals.csv` each run (not incremental). This is safe because scoring is a pure function of the input data.
 
@@ -490,16 +511,13 @@ Safe ID rules:
 
 ---
 
-## 21. Total Daily API Call Budget
+## 21. API Call Budget (v3)
 
 ```
-40 items x 3 models x 2 calls (predict + justify) = 240 API calls/day
+100 stocks x 3 models x 2 requests (predict + justify) = 600 batch requests a week
 ```
 
-On weekends with weather-only collection:
-```
-10 items x 3 models x 2 calls = 60 API calls/day
-```
+plus resubmissions of errored items.
 
 ---
 

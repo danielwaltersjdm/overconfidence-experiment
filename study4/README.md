@@ -1,8 +1,10 @@
 # Study 4 — Longitudinal LLM Confidence Interval Tracking
 
-A fully automated pipeline that collects daily confidence interval predictions from three
+A fully automated pipeline that collects confidence interval predictions from three
 frontier LLMs, scores them against real-world outcomes, and publishes results as a live
-public index.
+public index. Since 2026-12-10 collection runs once a week (Wednesday) on 100 stocks
+through the providers' batch APIs; from 2026-04-07 to 2026-12-10 it ran every weekday on
+200 stocks. See PROCEDURE.md section 6a.
 
 ---
 
@@ -69,7 +71,7 @@ The site will auto-redeploy whenever `study4/website/data/` is updated by the
 ## Pipeline overview
 
 ```
-Daily at 16:30 UTC            Daily at 18:00 UTC          After scoring
+Weekly, Wed after the close   Daily at 18:00 UTC          After scoring
 ─────────────────────         ─────────────────────        ──────────────
 collect_predictions.py   →    fetch_actuals.py        →   export_data.py
                               score.py
@@ -77,7 +79,7 @@ collect_predictions.py   →    fetch_actuals.py        →   export_data.py
 
 | Script | Input | Output |
 |--------|-------|--------|
-| `collect_predictions.py` | config.yaml, API keys | `data/predictions/*.json` |
+| `collect_predictions.py` | config.yaml, API keys | `data/predictions/*.json`, `data/batches/*.json` |
 | `fetch_actuals.py` | prediction JSONs | `data/actuals/actuals.csv` |
 | `score.py` | actuals.csv | `data/results/scored.csv`, `summary.csv` |
 | `export_data.py` | scored.csv | `website/data/rolling_index.json`, `time_series.json` |
@@ -129,11 +131,12 @@ study4/
 ├── export_data.py               # generate website JSON
 ├── requirements.txt
 ├── .github/workflows/
-│   ├── daily_collect.yml        # 16:30 UTC Mon–Fri
+│   ├── weekly_collect.yml       # Wed 22:30 UTC (open), Thu/Fri 14:00 UTC (finish batches)
 │   ├── daily_score.yml          # 18:00 UTC Mon–Fri
 │   └── export.yml               # triggers after daily_score
 ├── data/
 │   ├── predictions/             # {model}_{domain}_{item}_{date}.json
+│   ├── batches/                 # {date}.json batch manifest per weekly collection
 │   ├── actuals/                 # actuals.csv
 │   └── results/                 # scored.csv, summary.csv
 ├── website/

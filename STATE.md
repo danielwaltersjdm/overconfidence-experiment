@@ -1,6 +1,6 @@
 # STATE.md — Current Project Status
 
-_Last updated: 2026-11-03 by AI Overconfidence Index session (pipeline ALIVE; Claude collecting again; Gemini down on BILLING; one missed schedule unexplained)_
+_Last updated: 2026-12-10 by Research: AIO Index (Study 4 redesigned to WEEKLY batch collection on 100 stocks, committed locally, NOT pushed; see Design changes and Open thread -4)_
 
 Working folder: a local git clone (outside Dropbox). Live public site: https://danielwaltersjdm.github.io/overconfidence-experiment/
 
@@ -10,14 +10,14 @@ Working folder: a local git clone (outside Dropbox). Live public site: https://d
 
 Empirical investigation of overconfidence in confidence-interval estimates from frontier LLMs (Claude, GPT-4o, Gemini), scored against real-world outcomes. Framework: **Soll & Klayman (2004)** — μ = MEAD/MAD, where < 1 = overconfident, = 1 = perfectly calibrated, > 1 = underconfident.
 
-Five studies. Studies 1–3 are complete snapshot analyses. Study 4 is a live longitudinal tracker running daily. Study 5 is a completed short-window sports-outcomes replication. All published on a static site (GitHub Pages, auto-deployed).
+Five studies. Studies 1–3 are complete snapshot analyses. Study 4 is a live longitudinal tracker (daily until 2026-12-10, weekly from then). Study 5 is a completed short-window sports-outcomes replication. All published on a static site (GitHub Pages, auto-deployed).
 
 | Study | Design | N (per model) | Status |
 |---|---|---|---|
 | Study 1 | 20 equities, 1-day, 5 runs/ticker | 100 | Complete (baseline) |
 | Study 2 | 100 equities, 9 horizons (1–22d), 5 runs/ticker | 4,700–7,085 | Complete (backtest) |
 | Study 3 | 5 domains, 1-day, 1 run/item | 68 resolved/model | Complete (live snapshot) |
-| Study 4 | 200 equities, 3 horizons (1d/1w/1m), daily collection | Ongoing | **Live Mon–Fri since 2026-04-03. ⚠️ Claude DARK since 2026-08-21 — see Open thread #0.** Gemini/GPT-4o unaffected. |
+| Study 4 | v2: 200 equities, daily (2026-04-07 to 2026-12-10). v3: 100 equities, weekly on Wednesday via batch APIs (from the first push after 2026-12-10). 3 horizons (1d/1w/1m) | Ongoing | v3 coded and committed locally 2026-12-10, awaiting Daniel's push go. Daily runs failed every weekday 11-12 to 12-09 (Gemini credits; Claude credits 11-20 to 11-27; date bug 11-28). |
 | Study 5 | 184 MLB games, 5 quantities/game, single-batch prospective | 900 (180×5) | Complete (2026-06-04 to 2026-06-18) |
 
 ## Website
@@ -33,7 +33,7 @@ Five pages under `study4/website/`, live at the GitHub Pages URL above:
 Style: NYT-inspired typography (Playfair Display + Libre Franklin). All charts use Chart.js with error bars via a custom plugin. Model cards show **90% CI hit rate as the top-line metric** with μ and accuracy as secondary details.
 
 Deploy chain (four workflows, Mon–Fri). **They all still exit 0 and commit even when every API call inside fails — see Open thread #0. Green workflows are NOT evidence the data is good.**
-1. `.github/workflows/daily_collect.yml` — 16:30 UTC weekdays; 4h timeout; `git add -f` and commit-on-timeout
+1. `.github/workflows/weekly_collect.yml` (replaced `daily_collect.yml` 2026-12-10) — Wed 22:30 UTC open + submit batches, Thu/Fri 14:00 UTC finish; 4h timeout; commit-on-timeout
 2. `.github/workflows/daily_score.yml` — 18:00 UTC weekdays
 3. `.github/workflows/export.yml` — `workflow_run` on Daily Score success
 4. `.github/workflows/deploy_pages.yml` — `workflow_run` on Export success, plus push trigger
@@ -138,7 +138,11 @@ overconfidence-experiment/
 
 Paper edits formerly uncommitted on the laptop (author details, watermark off) were committed locally on the desktop 2026-11-04; see Open thread 8.
 
-## Git remote sync state (2026-09-02)
+## Git remote sync state (2026-09-02; updated 2026-12-10)
+
+- **2026-12-10:** local `main` rebased onto origin (was ahead 4 / behind 73) and now carries the 4
+  older unpushed commits plus the weekly-batch commit. Nothing pushed. Note: 10 old session logs are
+  still in origin's history; removing them needs a force-push (Daniel's call).
 
 - **Branch: `main`, upstream: `origin/main`.**
 - **Local is BEHIND origin by 132 commits** (auto-commits from daily workflows). This is normal and harmless — the workflows commit directly on origin. **The local checkout being behind does NOT mean the live site is stale**; verify site freshness against the live URL or `git show origin/main:study4/website/data/rolling_index.json`, never against the local working tree. (This tripped up a 2026-08-10 request that assumed the site had stopped updating.)
@@ -168,6 +172,71 @@ OpenAI billing: auto-recharge on since 2026-06-03. Google (Gemini) is prepaid wi
 - **backtest.html and sports.html use "quantity"/"horizon" as x-axis** with metric tabs (μ / accuracy / hit rate). All charts have 95% CI error bars.
 - **Postponed games kept in the Study 5 dataset** but excluded from scoring; listed explicitly under Data Coverage on `sports.html`. Reviewer-friendly and honest.
 
+## Design changes (dated)
+
+### 2026-12-10: Study 4 moves from daily to WEEKLY collection through provider batch APIs (v3)
+
+**Decided by Daniel 2026-12-10, relayed by Ops: CTO as "Daniel says"**: weekly, batch APIs, 100 stocks,
+keep the justification call. Reason: cost. Design and code owned here.
+
+- **What it does now.** `study4/collect_predictions.py` (rewritten) opens one collection a week for the
+  collection weekday in `config.yaml` `collection.weekday` (Wednesday), computed in **US Eastern time**,
+  after 16:30 ET; a late run may open it up to 3 days late. Reference price = official yfinance close on
+  that date (`auto_adjust=True`, same basis as `fetch_actuals.py`), or the latest earlier close if the
+  market was shut, stored as `reference_close_date` and quoted in the prompt context ("as of <close
+  date>"). Prediction requests for the whole panel go to each provider as one batch (Anthropic Message
+  Batches; OpenAI Batch on `/v1/chat/completions`; Gemini Batch with a JSONL input file keyed by item).
+  When a prediction batch is read, justification requests go as a second batch. Same model ids, prompts,
+  `max_tokens` (1024 / 600; Gemini unset as before), so `PROMPT_VERSION` stays 2.0.0.
+- **State.** Manifest per collection `study4/data/batches/<date>.json` (batch ids, phase, items,
+  submitted/ended times). Item files `data/predictions/{model}_stocks_{sid}_{date}.json` gain
+  `status` values `pending_prediction` / `pending_justification` (then `collected` or `failed`) plus
+  `cadence`, `collection_mode`, `reference_close_date`, `reference_fetched_at`, `*_batch_id`,
+  `*_submitted_at`, `*_received_at`, `*_attempts`, `attempt_errors`. `fetch_actuals.py` reads only
+  `collected`, so pending files are invisible to scoring. Every run advances all open manifests:
+  polls, reads, resubmits errored items (max 3 attempts per phase; 30 min backoff after a failed
+  submission), submits justifications. Closes when nothing is pending or 72 h after opening.
+- **Health gate.** Unchanged threshold (90% per model, do NOT loosen), now applied when a manifest
+  closes; the run that closes it exits 1 if any model is below.
+- **Panel.** `collection.item_limit: 100` = first 100 tickers in config order (S&P 100 block minus
+  its last entry, MO). The other 100 keep their v2 history. BK and EA (both outside the panel) no
+  longer price on yfinance.
+- **Workflow.** `.github/workflows/daily_collect.yml` replaced by `weekly_collect.yml`: Wed 22:30 UTC
+  (open + submit, then polls up to 200 min), Thu and Fri 14:00 UTC (finish anything open; opens only
+  if Wednesday never fired). Concurrency group `study4-collect` prevents double submission. Manual
+  dispatch defaults to advance-only. Score/export/deploy workflows unchanged (score still runs each
+  weekday; it is free).
+- **Date bug fixed in the same change.** v2 used `date.today()` on the UTC runner; GitHub fires crons
+  5 to 14 h late, so after 00:00 UTC files got the next date and on 2026-11-28 a Friday run became
+  "Saturday" and crashed (`KeyError 'financial'`, `config["weekend_collection"]["financial"]`; the
+  key was `stocks`). Weekend logic and that key are gone; the date is Eastern.
+- **Second v2 flaw removed.** v2 priced with `fast_info["lastPrice"]` at call time, but told the model
+  it was the "closing price as of <date>"; with the 16:30 UTC cron (11:30 ET) firing at random times,
+  that was sometimes intraday or next-day. Also EA kept "collecting" at a frozen $209.70 after it
+  stopped trading (seen in 2026-11-11 and 2026-12-10 files). Worth a robustness check in any v2 analysis.
+- **Rejected options.** Monthly (CTO advised against: 12 dates a year, 1d/1w calibration on one day a
+  month). Dropping the justification call (Daniel kept it). Inline Gemini batches (no documented
+  per-request key, so results could not be matched safely). Running the job until all batches end in
+  one Actions run (batches can take up to 24 h; the Thu/Fri runs finish instead).
+- **Cost (estimates, not billed figures).** v2 per weekday run, 200 stocks: Claude about $2.30 (CTO,
+  from Anthropic console), Gemini about $2.70 to $3.60 (CTO, from billing history), GPT-4o about $1.40
+  (CTO estimate from list price): about $145/month. v3, priced from the mean tokens recorded in
+  recent v2 files (Claude 327 in/130 out predict, 226/531 justify; GPT-4o 294/104, 200/417) at list
+  prices (Sonnet 4.6 $3/$15 per M from the claude-api skill table; GPT-4o $2.50/$10 per the CTO's
+  reading of OpenAI's page) halved for batch: Claude about $0.58 a week, GPT-4o about $0.32. Gemini's
+  recorded counts omit thinking tokens, so it is scaled from the CTO's billing figure ($2.70 to $3.60
+  per 200-stock day): about $0.68 to $0.90 a week. Total about $1.60 to $1.80 a week, **about $7 to $8
+  a month (about $85 to $95 a year)**, plus resubmissions. Estimate, not a bill. Check the
+  provider consoles after the first two weekly runs.
+- **Tests run 2026-12-10.** Offline dry runs with mock batch backends (`--dry-run --data-dir
+  <scratch>`): full cycle with 5% and 20% simulated errors, rerun is a no-op, repeated submission
+  failure ends in failed items and a tripped gate, Eastern due-date logic. Live one-request smoke
+  test per provider: see Open thread -4. Requirements resolve on Python 3.11 (anthropic 1.3.0,
+  openai 3.66.0, google-genai 2.34.0, tzdata added; google-genai floor raised to 2.0.0).
+- **Analysis consequence.** v2 and v3 differ in cadence, panel, reference price and API path. Treat
+  2026-12-10 as a design break: report v3 separately or with a v2/v3 indicator, and check v2 results
+  hold on the 100-stock panel. The website's 30-day rolling window now holds 4 or 5 collection dates.
+
 ## Publishing intent (unresolved with Daniel)
 
 Daniel wants a short PNAS-format report. My honest assessment (given 2026-07-15):
@@ -190,6 +259,19 @@ Daniel Walters' academic coauthors, from the papers we discussed while building 
 - **Hal E. Hershfield** — UCLA Anderson (JCR 2020 "Consumers Make Different Inferences...")
 
 ## Open threads (must not be lost)
+
+-4. **Weekly batch redesign (2026-12-10): committed locally, NOT pushed.** Needs Daniel's direct
+   go-word to push (it also carries the 4 older local commits: STATE, vol-drift scripts, paper
+   details, sessions/ gitignore). After the push the daily workflow stops and the first weekly run is
+   Wed 2026-12-16 22:30 UTC. Before then: **Gemini prepaid credit is still empty** (balance about -$1
+   on 12-10; CTO showed Daniel the Buy credits page) and Anthropic credit was $19.29 with a low-balance
+   warning. If Gemini is not topped up, its batch submissions fail, its items fail after 3 tries and
+   the gate trips. **Live smoke test 12-10** (one AAPL request per phase, scratch folder, nothing
+   committed): Claude batch OK (prediction 101 s, justification 121 s, parsed and matched by
+   custom_id); GPT-4o batch OK (20 s each). **Gemini NOT verified live**: the submission returned 402
+   RESOURCE_EXHAUSTED (prepaid credits depleted), so its JSONL upload, key echo and result parsing
+   have only been exercised offline. After the top-up, watch the first Gemini batch closely. On 12-17 check `study4/data/batches/2026-12-16.json` (`closed`, `counts`) and one
+   item file per model. Do not dispatch extra collection runs off schedule (CTO rule 12-10).
 
 -3. ~~**GEMINI DOWN — prepayment credits depleted**~~ **RESOLVED 2026-11-04.** Found 2026-11-03
    (`402 RESOURCE_EXHAUSTED` on 10-30 and 11-02). Daniel topped up on 2026-11-04; the 11-04 Daily
@@ -321,6 +403,13 @@ Daniel Walters' academic coauthors, from the papers we discussed while building 
    (threads 2 and 8). Not yet pushed.
 
 ## Precise next step for a fresh session
+
+**As of 2026-12-10 (supersedes the older list below):** (1) `date`; (2) if Daniel has said "make it
+so" for the push, `git fetch`, rebase local `main` onto origin, re-check no keys or session files are
+tracked, push; (3) confirm Gemini credit; (4) after Wed 2026-12-16 22:30 UTC plus a day, read the
+2026-12-16 manifest and item files (Open thread -4).
+
+Older list (2026-09-02):
 
 1. **Run `date` first** (global time-check rule). This session was woken 2026-08-10, sat dormant three
    weeks, and resumed 2026-09-02 - a stale date assumption here would misfile everything.
